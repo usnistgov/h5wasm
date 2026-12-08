@@ -26,6 +26,7 @@ import compound_write from './create_compound_dataset.mjs';
 import subarray_write_test from './subarray_write_test.mjs';
 import string_cset_test from './string_cset_test.mjs';
 import float16_test from './float16_test.mjs';
+import complex_test from './complex_test.mjs';
 import electron_preload_test from './electron_preload_test.mjs';
 
 let tests = [];
@@ -56,6 +57,7 @@ add_tests(compound_write);
 add_tests(subarray_write_test);
 add_tests(string_cset_test);
 add_tests(float16_test);
+add_tests(complex_test);
 add_tests(electron_preload_test);
 
 let passed = true;
