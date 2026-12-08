@@ -41,5 +41,14 @@
   "devDependencies": {
     "esbuild": "^0.28.1",
     "typescript": "^6.0.2"
-  }
+  },
+  "peerDependencies": {
+    "h5wasm-plugins": "^0.4.0"
+  },
+  "peerDependenciesMeta": {
+    "h5wasm-plugins": {
+      "optional": true
+    }
+  },
+  "emscripten": "7.0.1"
 }

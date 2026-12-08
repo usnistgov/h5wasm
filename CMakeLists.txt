@@ -6,13 +6,13 @@ project(H5WASM
     LANGUAGES CXX C
 )
 
-set (BASE_URL "https://github.com/usnistgov/libhdf5-wasm/releases/download/v0.6.0_4.0.23" CACHE STRING "")
-# set (BASE_URL "$ENV{HOME}/dev/libhdf5-wasm" CACHE STRING "")
+set (BASE_URL "https://github.com/usnistgov/libhdf5-wasm/releases/download/v0.7.0_7.0.1" CACHE STRING "")
+# set (BASE_URL "$ENV{HOME}/dev/h5wasm-project/hdf5/dist" CACHE STRING "")
 
 FetchContent_Declare(
   libhdf5-wasm
-  URL ${BASE_URL}/HDF5-2.0.0-Emscripten.tar.gz
-  URL_HASH SHA256=d4dc6719ef164679728d9a50d6a4d97c826f563e22a40c4dec63e485b29781be
+  URL ${BASE_URL}/HDF5-2.3.0-Emscripten.tar.gz
+  URL_HASH SHA256=29e11a0eac648d0845d45f8f579ef1b3085c842b34aa215e403f6ce60658ae5b
 )
 if (NOT libhdf5-wasm_POPULATED)
   FetchContent_MakeAvailable(libhdf5-wasm)
@@ -22,7 +22,7 @@ set(HDF5_DIR ${libhdf5-wasm_SOURCE_DIR}/cmake)
 find_package(HDF5 REQUIRED CONFIG)
 
 add_executable(hdf5_util src/hdf5_util.cc)
-target_link_libraries(hdf5_util hdf5::hdf5_hl-static)
+target_link_libraries(hdf5_util PRIVATE hdf5::hdf5_hl)
 
 set (EXPORTED_FUNCTIONS)
 list (APPEND EXPORTED_FUNCTIONS
@@ -63,7 +63,6 @@ set_target_properties(hdf5_util PROPERTIES
     -s ALLOW_MEMORY_GROWTH=1 \
     -s DYNAMIC_EXECUTION=0 \
     -s STACK_SIZE=2097152 \
-    -s WASM_BIGINT \
     -s ENVIRONMENT=web,worker \
     -s SINGLE_FILE \
     -s EXPORT_ES6=1 \
@@ -76,7 +75,9 @@ set_target_properties(hdf5_util PROPERTIES
 )
 
 add_executable(hdf5_util_node src/hdf5_util.cc)
-target_link_libraries(hdf5_util_node hdf5::hdf5_hl-static)
+target_link_libraries(hdf5_util_node PRIVATE hdf5::hdf5_hl)
+# No -s ASSERTIONS=1 here: it adds a startup check that throws if navigator.userAgent
+# looks like a browser, which breaks loading in Electron preload scripts (#132).
 set_target_properties(hdf5_util_node PROPERTIES
     LINK_FLAGS "-O2 --bind  \
     -s MAIN_MODULE=2 \
@@ -86,13 +87,11 @@ set_target_properties(hdf5_util_node PROPERTIES
     -s ALLOW_MEMORY_GROWTH=1 \
     -s DYNAMIC_EXECUTION=0 \
     -s STACK_SIZE=2097152 \
-    -s WASM_BIGINT \
     -s NODERAWFS=1 \
     -s FORCE_FILESYSTEM=1 \
     -s ENVIRONMENT=node \
     -s SINGLE_FILE \
     -s EXPORT_ES6=1 \
-    -s ASSERTIONS=1 \
     -s EXPORTED_RUNTIME_METHODS=\"['ccall', 'cwrap', 'FS', 'AsciiToString', 'UTF8ToString', 'HEAPU8']\" \
     -s EXPORTED_FUNCTIONS=\"${EXPORTED_FUNCTIONS_STRING}\""
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/dist/node
