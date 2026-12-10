@@ -5,7 +5,14 @@ import ModuleFactory from './hdf5_util.js';
 export var Module: H5Module; //: H5WasmModule = null;
 export var FS: (FS.FileSystemType | null) = null;
 
-const ready = ModuleFactory({ noInitialRun: true }).then(result => { Module = result; FS = Module.FS; return Module });
+const ready = ModuleFactory({ noInitialRun: true }).then(result => {
+  Module = result;
+  FS = Module.FS;
+  // newer emscripten no longer provides FS.filesystems; restore it from the exports
+  const { MEMFS, IDBFS, WORKERFS } = Module as any;
+  Module.FS.filesystems ??= { MEMFS, IDBFS, WORKERFS };
+  return Module;
+});
 export { ready };
 
 export const ACCESS_MODES = {
