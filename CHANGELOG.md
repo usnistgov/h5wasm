@@ -2,6 +2,9 @@
 ## Unreleased
 ### Added
 * Support for the native HDF5 complex datatype (`H5T_COMPLEX`, new in HDF5 2.0). Complex datasets and attributes read as a typed array of interleaved components (`Float64Array` for complex128, `Float32Array` for complex64, `Float16Array` for complex32), with `to_array()` pairing `[real, imag]` as the innermost axis. Writes take the same flat form under the `<c4`, `<c8` and `<c16` dtypes.
+* Writing array datatypes (`H5T_ARRAY`) in datasets and attributes, as compound members (`["pos", "<f8", [3]]`, whose base type may also be a compound or an array) or as the dataset's own type (`["<f8", [3]]`). A column of array values is given nested, as it reads back, or flat, with rows × product(dims) values. Both `create_dataset` and `write_slice` accept either form. An array's dimensions are taken from `array_type.shape`, matching the metadata h5wasm reports on read.
+### Fixed
+* Reading an array-typed dataset no longer overwrites `array_type.shape` in the dataset's cached metadata. Before this fix, a second `.value` reshaped wrongly and `.dtype` reported the wrong dimensions.
 ## v0.8.11 2026-01-08
 ## Fixed
 * remove deprecated setting that disables import.meta in ES6 builds by @bmaranville in https://github.com/usnistgov/h5wasm/pull/116

@@ -291,11 +291,11 @@ function process_data(data: Uint8Array, metadata: Metadata, json_compatible: boo
   else if (type === Module.H5T_class_t.H5T_ARRAY.value) {
     const { array_type } = <{array_type: Metadata}>metadata;
     shape = (<number[]>shape).concat(<number[]>array_type.shape);
-    array_type.shape = shape;
-    // always convert ARRAY types to base JS types:
-    output_data = process_data(data, array_type, true);
+    // always convert ARRAY types to base JS types, reading through a copy so that
+    // array_type.shape keeps the array's own dimensions in a cached metadata:
+    output_data = process_data(data, { ...array_type, shape }, true);
     if (isIterable(output_data) && typeof output_data !== "string") {
-      output_data = create_nested_array(output_data as JSONCompatibleOutputData[], array_type.shape);
+      output_data = create_nested_array(output_data as JSONCompatibleOutputData[], shape);
     }
   }
 
@@ -381,6 +381,25 @@ const H5S_UNLIMITED = 18446744073709551615n; // not exportable by emscripten_bin
 
 function prepare_data(data: any, metadata: Metadata, shape?: number[] | bigint[] | null, maxshape?: (number | null)[] | null | undefined): {data: Uint8Array | string[], shape: bigint[], maxshape: (bigint | null)[] } {
   // for data being sent to Module
+
+  if (metadata.type === Module.H5T_class_t.H5T_ARRAY.value) {
+    // Values are nested, as they are read back, or flat. Either way the base type
+    // is prepared as one run of elements, with the array's dimensions as trailing
+    // axes of the shape, and those axes are dropped from what is returned.
+    const array_type = metadata.array_type as Metadata;
+    const array_shape = array_type.shape as number[];
+    const nelems = array_shape.reduce((a, b) => a * b, 1);
+    const flat = Array.isArray(data) ? data.flat(Infinity) : data;
+    const outer_shape = shape ?? [Math.floor(flat.length / componentsPerElement(array_type) / nelems)];
+    const prepared = prepare_data(
+      flat,
+      array_type,
+      [...outer_shape, ...array_shape].map(BigInt),
+      maxshape && [...maxshape, ...array_shape]
+    );
+    const ndims = outer_shape.length;
+    return {data: prepared.data, shape: prepared.shape.slice(0, ndims), maxshape: prepared.maxshape.slice(0, ndims)};
+  }
 
   let final_shape: bigint[];
   let final_maxshape: (bigint | null)[] | null;
@@ -479,7 +498,7 @@ function prepare_data(data: any, metadata: Metadata, shape?: number[] | bigint[]
       const column_data = map_data.get(member.name);
 
       // The recursive call will validate the column length matches the total shape
-      const prepared = prepare_data(column_data, member as Metadata, shape, maxshape);
+      const prepared = prepare_data(column_data, member as Metadata, final_shape, maxshape);
       member_buffers.set(member.name, prepared.data as Uint8Array);
     }
 
@@ -628,7 +647,7 @@ export function dtype_to_metadata(dtype: Dtype): Metadata {
           memberMeta = {
             ...baseMeta,
             type: Module.H5T_class_t.H5T_ARRAY.value,
-            array_type: baseMeta,
+            array_type: { ...baseMeta, shape: arrayShape as number[] },
             shape: arrayShape as number[],
             size: baseMeta.size * nelems,
           } as Metadata;
@@ -650,7 +669,7 @@ export function dtype_to_metadata(dtype: Dtype): Metadata {
       const baseMeta = dtype_to_metadata(base_dtype_str);
       const nelems = (shape as number[]).reduce((a, b) => a * b, 1);
       metadata.type = Module.H5T_class_t.H5T_ARRAY.value;
-      metadata.array_type = baseMeta;
+      metadata.array_type = { ...baseMeta, shape: shape as number[] };
       metadata.shape = shape as number[];
       metadata.size = baseMeta.size * nelems;
     }

@@ -913,15 +913,19 @@ hid_t create_h5_datatype_from_metadata(val metadata) {
             throw_error("Complex size not supported");
         }
     }
-    // *NOTE*: H5T_ARRAY for write is not yet implemented.
-    // else if (dtype == H5T_ARRAY) {
-    //     val array_type = metadata["array_type"];
-    //     hid_t base_tid = create_h5_datatype_from_metadata(array_type);
-    //
-    //     std::vector<hsize_t> dims = vecFromJSArray<hsize_t>(metadata["shape"]);
-    //     filetype = H5Tarray_create2(base_tid, dims.size(), dims.data());
-    //     H5Tclose(base_tid); // Clean up the temporary identifier
-    // }
+    else if (dtype == H5T_ARRAY) {
+        // The array's dimensions are in array_type.shape, as get_dtype_metadata
+        // reports them: metadata["shape"] is the dataspace.
+        val array_type = metadata["array_type"];
+        hid_t base_tid = create_h5_datatype_from_metadata(array_type);
+
+        std::vector<hsize_t> dims = vecFromJSArray<hsize_t>(array_type["shape"]);
+        filetype = H5Tarray_create2(base_tid, dims.size(), dims.data());
+        H5Tclose(base_tid); // Clean up the temporary identifier
+        if (filetype < 0) {
+            throw_error("Array dimensions not supported");
+        }
+    }
     else {
         throw_error("data type not supported");
     }
