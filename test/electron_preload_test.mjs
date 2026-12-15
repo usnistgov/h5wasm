@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { test } from 'node:test';
 import { strict as assert } from 'assert';
 
 // Electron preload: Node APIs plus a Chromium navigator (issue #132).
@@ -33,5 +34,7 @@ export const tests = [
     test: electron_preload_test
   },
 ];
+
+for (const t of tests) test(t.description, t.test);
 
 export default tests;

@@ -23,7 +23,7 @@
     "build_node": "tsc src/hdf5_hl.ts --outDir dist/node --target es2020 --allowJs --esModuleInterop",
     "build_iife": "esbuild --bundle dist/esm/hdf5_hl.js --outfile=dist/iife/h5wasm.js --format=iife --global-name=h5wasm",
     "build_types": "tsc --declaration --strict --emitDeclarationOnly src/hdf5_hl.ts --target es2020",
-    "test": "node ./test/test.mjs"
+    "test": "node --test ./test/*.mjs"
   },
   "repository": {
     "type": "git",

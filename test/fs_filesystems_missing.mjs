@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { test } from 'node:test';
 import { strict as assert } from 'assert';
 import { Module, ready } from 'h5wasm';
 
@@ -44,5 +45,7 @@ export const tests = [
     test: fs_filesystems_idbfs_present,
   },
 ];
+
+for (const t of tests) test(t.description, t.test);
 
 export default tests;

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { test } from 'node:test';
 import { strict as assert } from 'assert';
 import { existsSync, mkdirSync, unlinkSync } from 'fs';
 import { join } from 'path';
@@ -9,7 +10,7 @@ async function test_dimension_scales() {
 
   await h5wasm.ready;
   const PATH = join(".", "test", "tmp");
-  const FILEPATH = join(PATH, "dimension_labels.h5");
+  const FILEPATH = join(PATH, "dimension_scales.h5");
   const VALUES = [6,5,4,3,2,1];
   const DATA = new Float32Array(VALUES);
   const DIMSCALE_DATA = [10, 12, 14];
@@ -75,5 +76,7 @@ export const tests = [
     test: test_dimension_scales
   },
 ];
+
+for (const t of tests) test(t.description, t.test);
 
 export default tests;
