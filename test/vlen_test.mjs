@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { test } from 'node:test';
 import { strict as assert } from 'assert';
 import h5wasm, { Module } from 'h5wasm/node';
 
@@ -129,4 +130,7 @@ export const tests = [
     test: vlen_slice_steady_heap_test,
   },
 ];
+
+for (const t of tests) test(t.description, t.test);
+
 export default tests;

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { test } from 'node:test';
 import { strict as assert } from 'assert';
 import { join } from 'path';
 import { spawnSync } from 'child_process';
@@ -54,5 +55,7 @@ export const tests = [
     test: test_default_error_handler
   }
 ];
+
+for (const t of tests) test(t.description, t.test);
 
 export default tests;

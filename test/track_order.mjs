@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { test } from 'node:test';
 import { strict as assert } from 'assert';
 import { existsSync, mkdirSync, unlinkSync } from 'fs';
 import { join } from 'path';
@@ -111,5 +112,7 @@ export const tests = [
     test: test_track_order
   },
 ];
+
+for (const t of tests) test(t.description, t.test);
 
 export default tests;
